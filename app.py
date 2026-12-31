@@ -173,13 +173,33 @@ def admin_portal(user):
         else:
             st.caption("No subject marks have been entered yet.")
     with tabs[6]:
+        st.subheader("Publish a placement drive")
         with st.form("placement"):
-            company=st.text_input("Company"); role=st.text_input("Job role"); mincg=st.number_input("Minimum CGPA",0.0,10.0,6.0); pkg=st.number_input("Package (LPA)",0.0,200.0,0.0); deadline=st.date_input("Application deadline")
-            desc=st.text_area("Description"); go=st.form_submit_button("Publish placement drive")
+            company=st.text_input("Company")
+            role=st.text_input("Job role")
+            mincg=st.number_input("Minimum CGPA",0.0,10.0,6.0)
+            pkg=st.number_input("Package (LPA)",0.0,200.0,0.0)
+            deadline=st.date_input("Application deadline")
+            desc=st.text_area("Description")
+            go=st.form_submit_button("Publish placement drive",use_container_width=True)
         if go:
-            try: execute("INSERT INTO placements(company_name,role_title,description,minimum_cgpa,package_lpa,application_deadline) VALUES(%s,%s,%s,%s,%s,%s)",(company,role,desc,mincg,pkg or None,deadline)); st.success("Placement drive published.")
-            except Exception as e: st.error(str(e))
-        st.dataframe(pd.DataFrame(safe_query("SELECT company_name,role_title,minimum_cgpa,package_lpa,application_deadline,is_active FROM placements")),use_container_width=True)
+            if not company.strip() or not role.strip():
+                st.error("Enter both the company name and job role.")
+            else:
+                try:
+                    execute("INSERT INTO placements(company_name,role_title,description,minimum_cgpa,package_lpa,application_deadline) VALUES(%s,%s,%s,%s,%s,%s)",(company.strip(),role.strip(),desc,mincg,pkg or None,deadline))
+                    st.success("Placement drive published successfully.")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Could not publish placement drive: {e}")
+        st.divider()
+        st.subheader("Published placement records")
+        placement_rows=safe_query("SELECT id,company_name,role_title,minimum_cgpa,package_lpa,application_deadline,is_active FROM placements ORDER BY id DESC")
+        if placement_rows:
+            st.caption(f"{len(placement_rows)} placement record(s)")
+            st.dataframe(pd.DataFrame(placement_rows),use_container_width=True,hide_index=True)
+        else:
+            st.info("No placement records found. Publish a placement drive using the form above.")
 
 def faculty_portal(user):
     st.header("Faculty dashboard")
