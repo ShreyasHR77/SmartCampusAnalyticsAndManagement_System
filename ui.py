@@ -62,13 +62,24 @@ def apply_theme():
             background: white; border: 1px solid var(--sc-line); border-radius: 18px;
             padding: 1.15rem 1.25rem; box-shadow: 0 5px 18px rgba(28,44,82,.035);
         }
-        .stButton > button, .stFormSubmitButton > button {
-            border: 0; border-radius: 11px; min-height: 2.7rem; font-weight: 700;
-            color: white; background: linear-gradient(110deg, #3157d5, #267bc7);
-            box-shadow: 0 5px 13px rgba(49,87,213,.18); transition: transform .15s ease, box-shadow .15s ease;
+        /* Force readable button labels across Streamlit themes and button variants. */
+        .stButton > button, .stFormSubmitButton > button,
+        [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"] {
+            border: 0 !important; border-radius: 11px !important; min-height: 2.7rem;
+            font-weight: 700 !important; color: #ffffff !important;
+            background: linear-gradient(110deg, #2446b8, #176da9) !important;
+            box-shadow: 0 5px 13px rgba(36,70,184,.20);
+            transition: transform .15s ease, box-shadow .15s ease;
         }
-        .stButton > button:hover, .stFormSubmitButton > button:hover {
-            color: white; transform: translateY(-1px); box-shadow: 0 8px 18px rgba(49,87,213,.24);
+        .stButton > button *, .stFormSubmitButton > button *,
+        [data-testid="stBaseButton-primary"] *, [data-testid="stBaseButton-secondary"] * {
+            color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+            opacity: 1 !important; visibility: visible !important;
+        }
+        .stButton > button:hover, .stFormSubmitButton > button:hover,
+        [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-secondary"]:hover {
+            color: #ffffff !important; transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(36,70,184,.26);
         }
         .stTextInput input, .stTextArea textarea, .stNumberInput input, [data-baseweb="select"] > div {
             border-radius: 10px !important; border-color: #dce3ef !important; background: #fbfcff !important;
