@@ -228,7 +228,7 @@ def student_portal(user):
     for x in att:
         pct=100*x["present"]/x["total"] if x["total"] else 0
         st.write(f'{x["course_code"]} — {x["course_name"]}: {pct:.1f}% ({x["present"] or 0}/{x["total"]})')
-        st.progress(pct/100)
+        st.progress(float(pct) / 100)
     st.subheader("Subject-wise marks")
     marks=safe_query("SELECT c.course_code,c.course_name,m.assessment,m.marks_obtained,m.max_marks FROM marks m JOIN enrollments e ON e.id=m.enrollment_id JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s",(s["id"],))
     if marks:
