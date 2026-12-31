@@ -2,10 +2,11 @@ import streamlit as st
 import pandas as pd
 from db import query,execute
 from auth import login,logout,hash_password
+from ui import apply_theme, page_header
 
-st.set_page_config(page_title="Smart Campus",page_icon="🎓",layout="wide")
-st.title("🎓 Smart Campus Analytics & Management")
-st.caption("One connected platform for students, faculty and administrators")
+st.set_page_config(page_title="Smart Campus | Campus Portal",page_icon="🎓",layout="wide",initial_sidebar_state="expanded")
+apply_theme()
+page_header()
 
 def safe_query(sql,params=(),fetch="all"):
     try: return query(sql,params,fetch)
