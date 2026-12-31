@@ -219,7 +219,10 @@ def student_portal(user):
     a,b,c=st.columns(3); a.metric("Register number",s["register_no"]); b.metric("Semester",s["semester"]); c.metric("Department",s["department"] or "Not assigned")
     enroll=safe_query("SELECT e.id enrollment_id,c.course_code,c.course_name,c.credits FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s",(s["id"],))
     st.subheader("Enrolled courses")
-    if enroll:\n        st.dataframe(pd.DataFrame(enroll),use_container_width=True,hide_index=True)\n    else:\n        st.info("No courses have been assigned to your account yet. Contact the administrator to complete your enrollment.")
+    if enroll:
+        st.dataframe(pd.DataFrame(enroll),use_container_width=True,hide_index=True)
+    else:
+        st.info("No courses have been assigned to your account yet. Contact the administrator to complete your enrollment.")
     st.subheader("Attendance")
     att=safe_query("SELECT c.course_code,c.course_name,COUNT(a.id) total,SUM(a.status='Present') present FROM enrollments e JOIN courses c ON c.id=e.course_id LEFT JOIN attendance a ON a.enrollment_id=e.id WHERE e.student_id=%s GROUP BY e.id,c.course_code,c.course_name",(s["id"],))
     for x in att:
@@ -228,7 +231,10 @@ def student_portal(user):
         st.progress(pct/100)
     st.subheader("Subject-wise marks")
     marks=safe_query("SELECT c.course_code,c.course_name,m.assessment,m.marks_obtained,m.max_marks FROM marks m JOIN enrollments e ON e.id=m.enrollment_id JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s",(s["id"],))
-    if marks:\n        st.dataframe(pd.DataFrame(marks),use_container_width=True,hide_index=True)\n    else:\n        st.info("Your marks will appear here once the administrator or your faculty enters assessment results for your enrolled subjects.")
+    if marks:
+        st.dataframe(pd.DataFrame(marks),use_container_width=True,hide_index=True)
+    else:
+        st.info("Your marks will appear here once the administrator or your faculty enters assessment results for your enrolled subjects.")
     st.subheader("Placement opportunities")
     drives=safe_query("SELECT * FROM placements WHERE is_active=1 AND (minimum_cgpa=0 OR minimum_cgpa<=10) ORDER BY application_deadline")
     if drives:
