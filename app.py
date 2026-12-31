@@ -50,7 +50,7 @@ def login_screen():
 
 def admin_portal(user):
     st.header("Administrator dashboard")
-    tabs=st.tabs(["Overview","Students","Faculty","Departments & courses","Enrollments","Placements"])
+    tabs=st.tabs(["Overview","Students","Faculty","Departments & courses","Enrollments","Subject marks","Placements"])
     with tabs[0]:
         c1,c2,c3,c4=st.columns(4)
         for col,label,sql in [(c1,"Students","SELECT COUNT(*) n FROM students"),(c2,"Faculty","SELECT COUNT(*) n FROM faculty"),(c3,"Courses","SELECT COUNT(*) n FROM courses"),(c4,"Placement drives","SELECT COUNT(*) n FROM placements WHERE is_active=1")]:
@@ -70,7 +70,7 @@ def admin_portal(user):
                     st.success("Student account created.")
             except Exception as e: st.error(str(e))
         rows=safe_query("SELECT s.register_no,u.full_name,u.email,d.name department,s.semester FROM students s JOIN users u ON u.id=s.user_id LEFT JOIN departments d ON d.id=s.department_id")
-        st.dataframe(pd.DataFrame(rows),use_container_width=True)
+        st.dataframe(pd.DataFrame(rows),use_container_width=True,hide_index=True)
     with tabs[2]:
         st.subheader("Create faculty account")
         with st.form("add_faculty"):
@@ -119,6 +119,60 @@ def admin_portal(user):
             except Exception as e: st.error(str(e))
         st.dataframe(pd.DataFrame(safe_query("SELECT u.full_name,s.register_no,c.course_code,c.course_name,e.academic_year FROM enrollments e JOIN students s ON s.id=e.student_id JOIN users u ON u.id=s.user_id JOIN courses c ON c.id=e.course_id")),use_container_width=True)
     with tabs[5]:
+        st.subheader("Enter subject-wise marks")
+        st.caption("Record or update assessment marks for an enrolled student. These results appear in the student's dashboard.")
+        enrollments=safe_query("""
+            SELECT e.id enrollment_id,s.id student_id,s.register_no,u.full_name,
+                   c.course_code,c.course_name,e.academic_year
+            FROM enrollments e
+            JOIN students s ON s.id=e.student_id
+            JOIN users u ON u.id=s.user_id
+            JOIN courses c ON c.id=e.course_id
+            ORDER BY u.full_name,c.course_code
+        """)
+        enrollment_labels={
+            f'{x["register_no"]} · {x["full_name"]} — {x["course_code"]} {x["course_name"]} ({x["academic_year"]})':x["enrollment_id"]
+            for x in enrollments
+        }
+        if enrollment_labels:
+            with st.form("admin_subject_marks"):
+                selected=st.selectbox("Student and subject",list(enrollment_labels))
+                assessment=st.text_input("Assessment",placeholder="e.g. Internal Assessment 1")
+                max_marks=st.number_input("Maximum marks",min_value=1.0,value=50.0,step=1.0)
+                obtained=st.number_input("Marks obtained",min_value=0.0,max_value=float(max_marks),value=0.0,step=1.0)
+                save_marks=st.form_submit_button("Save subject marks",use_container_width=True)
+            if save_marks:
+                if not assessment.strip():
+                    st.warning("Enter an assessment name.")
+                else:
+                    try:
+                        execute(
+                            "INSERT INTO marks(enrollment_id,assessment,max_marks,marks_obtained) VALUES(%s,%s,%s,%s) ON DUPLICATE KEY UPDATE max_marks=VALUES(max_marks),marks_obtained=VALUES(marks_obtained)",
+                            (enrollment_labels[selected],assessment.strip(),max_marks,obtained)
+                        )
+                        st.success("Marks saved. The student's subject-wise results are updated.")
+                    except Exception as e:
+                        st.error(f"Could not save marks: {e}")
+        else:
+            st.info("No student-course enrollments found. Create a course and enroll students first.")
+        st.divider()
+        st.subheader("Published subject marks")
+        published=safe_query("""
+            SELECT s.register_no,u.full_name,c.course_code,c.course_name,
+                   m.assessment,m.marks_obtained,m.max_marks,
+                   ROUND((m.marks_obtained/m.max_marks)*100,1) percentage
+            FROM marks m
+            JOIN enrollments e ON e.id=m.enrollment_id
+            JOIN students s ON s.id=e.student_id
+            JOIN users u ON u.id=s.user_id
+            JOIN courses c ON c.id=e.course_id
+            ORDER BY u.full_name,c.course_code,m.assessment
+        """)
+        if published:
+            st.dataframe(pd.DataFrame(published),use_container_width=True,hide_index=True)
+        else:
+            st.caption("No subject marks have been entered yet.")
+    with tabs[6]:
         with st.form("placement"):
             company=st.text_input("Company"); role=st.text_input("Job role"); mincg=st.number_input("Minimum CGPA",0.0,10.0,6.0); pkg=st.number_input("Package (LPA)",0.0,200.0,0.0); deadline=st.date_input("Application deadline")
             desc=st.text_area("Description"); go=st.form_submit_button("Publish placement drive")
@@ -165,7 +219,7 @@ def student_portal(user):
     a,b,c=st.columns(3); a.metric("Register number",s["register_no"]); b.metric("Semester",s["semester"]); c.metric("Department",s["department"] or "Not assigned")
     enroll=safe_query("SELECT e.id enrollment_id,c.course_code,c.course_name,c.credits FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s",(s["id"],))
     st.subheader("Enrolled courses")
-    st.dataframe(pd.DataFrame(enroll),use_container_width=True)
+    if enroll:\n        st.dataframe(pd.DataFrame(enroll),use_container_width=True,hide_index=True)\n    else:\n        st.info("No courses have been assigned to your account yet. Contact the administrator to complete your enrollment.")
     st.subheader("Attendance")
     att=safe_query("SELECT c.course_code,c.course_name,COUNT(a.id) total,SUM(a.status='Present') present FROM enrollments e JOIN courses c ON c.id=e.course_id LEFT JOIN attendance a ON a.enrollment_id=e.id WHERE e.student_id=%s GROUP BY e.id,c.course_code,c.course_name",(s["id"],))
     for x in att:
@@ -174,7 +228,7 @@ def student_portal(user):
         st.progress(pct/100)
     st.subheader("Subject-wise marks")
     marks=safe_query("SELECT c.course_code,c.course_name,m.assessment,m.marks_obtained,m.max_marks FROM marks m JOIN enrollments e ON e.id=m.enrollment_id JOIN courses c ON c.id=e.course_id WHERE e.student_id=%s",(s["id"],))
-    st.dataframe(pd.DataFrame(marks),use_container_width=True)
+    if marks:\n        st.dataframe(pd.DataFrame(marks),use_container_width=True,hide_index=True)\n    else:\n        st.info("Your marks will appear here once the administrator or your faculty enters assessment results for your enrolled subjects.")
     st.subheader("Placement opportunities")
     drives=safe_query("SELECT * FROM placements WHERE is_active=1 AND (minimum_cgpa=0 OR minimum_cgpa<=10) ORDER BY application_deadline")
     if drives:
