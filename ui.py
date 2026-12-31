@@ -2,109 +2,120 @@ import streamlit as st
 
 
 def apply_theme():
-    """Global visual system for Smart Campus."""
+    """Clean, polished visual system for Smart Campus."""
     st.markdown(
         """
         <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
         :root {
-            --sc-ink: #17233b;
-            --sc-muted: #68758d;
-            --sc-blue: #3157d5;
-            --sc-cyan: #19a7b5;
-            --sc-line: #e6ebf3;
-            --sc-panel: #ffffff;
+            --ink: #17243b;
+            --muted: #718096;
+            --blue: #3157d5;
+            --line: #e8edf4;
+            --surface: #ffffff;
         }
-        html, body, [class*="css"] {
-            font-family: 'DM Sans', sans-serif;
-            color: var(--sc-ink);
-        }
+        html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
         .stApp {
             background:
-                radial-gradient(circle at 5% 0%, rgba(49,87,213,.09), transparent 28rem),
-                radial-gradient(circle at 95% 8%, rgba(25,167,181,.08), transparent 25rem),
-                #f5f7fb;
+                radial-gradient(ellipse at 8% 0%, rgba(49,87,213,.055), transparent 34rem),
+                #f6f8fc;
+            color: var(--ink);
         }
-        [data-testid="stHeader"] { background: rgba(245,247,251,.82); }
+        [data-testid="stHeader"] { background: rgba(246,248,252,.88); }
         [data-testid="stToolbar"] { right: 1rem; }
-        .block-container { max-width: 1440px; padding-top: 2rem; padding-bottom: 3rem; }
-        h1, h2, h3 { font-family: 'Manrope', sans-serif !important; color: var(--sc-ink); letter-spacing: -.035em; }
+        #MainMenu, footer { visibility: hidden; }
+        .block-container { max-width: 1380px; padding-top: 1.7rem; padding-bottom: 3.5rem; }
+        h1, h2, h3, h4 {
+            font-family: 'Manrope', sans-serif !important;
+            color: var(--ink) !important;
+            letter-spacing: -.035em;
+        }
         h1 { font-weight: 800 !important; }
         h2 { font-weight: 750 !important; }
         h3 { font-weight: 700 !important; }
-        p, label, .stCaption { color: var(--sc-muted); }
+        p, label, .stCaption { color: var(--muted); }
         .sc-hero {
-            position: relative; overflow: hidden; padding: 2rem 2.2rem;
-            margin: .2rem 0 1.7rem; border-radius: 24px;
-            color: white; background: linear-gradient(120deg, #172b62 0%, #3157d5 58%, #19a7b5 120%);
-            box-shadow: 0 18px 45px rgba(37,70,160,.18);
+            position: relative; overflow: hidden;
+            padding: 2rem 2.25rem; margin: .2rem 0 1.8rem;
+            border: 1px solid rgba(255,255,255,.12); border-radius: 22px;
+            color: #fff;
+            background: linear-gradient(112deg, #14254c 0%, #24458f 58%, #287e91 115%);
+            box-shadow: 0 16px 38px rgba(24,48,98,.13);
         }
         .sc-hero:after {
-            content: ''; position: absolute; width: 260px; height: 260px; right: -55px; top: -120px;
-            border: 1px solid rgba(255,255,255,.22); border-radius: 50%;
-            box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
+            content: ''; position: absolute; width: 270px; height: 270px;
+            right: -70px; top: -145px; border: 1px solid rgba(255,255,255,.2);
+            border-radius: 50%; box-shadow: 0 0 0 30px rgba(255,255,255,.035), 0 0 0 62px rgba(255,255,255,.025);
         }
-        .sc-eyebrow { color: #c9e8ff; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-        .sc-hero-title { color: white; font-family: 'Manrope',sans-serif; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 800; line-height: 1.12; margin: .55rem 0; }
-        .sc-hero-copy { color: rgba(255,255,255,.82); font-size: 1rem; max-width: 660px; margin: 0; }
+        .sc-eyebrow { color: #c8e4f3; font-size: .7rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+        .sc-hero-title { color: #fff !important; font-family: 'Manrope',sans-serif; font-size: clamp(1.85rem,4vw,2.65rem); font-weight: 800; line-height: 1.12; letter-spacing: -.045em; margin: .55rem 0; }
+        .sc-hero-copy { color: rgba(255,255,255,.78) !important; font-size: .98rem; max-width: 650px; margin: 0; }
         [data-testid="stMetric"] {
-            background: var(--sc-panel); border: 1px solid var(--sc-line); padding: 1.1rem 1.2rem;
-            border-radius: 18px; box-shadow: 0 5px 18px rgba(28,44,82,.045);
+            background: var(--surface); border: 1px solid var(--line);
+            padding: 1rem 1.15rem; border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(25,43,76,.035);
         }
-        [data-testid="stMetricLabel"] { color: var(--sc-muted); font-weight: 600; }
-        [data-testid="stMetricValue"] { color: var(--sc-ink); font-family: 'Manrope',sans-serif; font-weight: 800; }
+        [data-testid="stMetricLabel"] { color: var(--muted) !important; font-weight: 600; }
+        [data-testid="stMetricValue"] { color: var(--ink) !important; font-family: 'Manrope',sans-serif; font-weight: 800; }
         [data-testid="stVerticalBlockBorderWrapper"] {
-            border-color: var(--sc-line) !important; border-radius: 18px !important;
-            box-shadow: 0 5px 18px rgba(28,44,82,.035);
+            border-color: var(--line) !important; border-radius: 16px !important;
+            box-shadow: 0 4px 14px rgba(25,43,76,.025);
         }
         div[data-testid="stForm"] {
-            background: white; border: 1px solid var(--sc-line); border-radius: 18px;
-            padding: 1.15rem 1.25rem; box-shadow: 0 5px 18px rgba(28,44,82,.035);
+            background: #fff; border: 1px solid var(--line);
+            border-radius: 16px; padding: 1.2rem 1.3rem;
+            box-shadow: 0 4px 14px rgba(25,43,76,.025);
         }
-        /* Force readable button labels across Streamlit themes and button variants. */
         .stButton > button, .stFormSubmitButton > button,
         [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"] {
-            border: 0 !important; border-radius: 11px !important; min-height: 2.7rem;
-            font-weight: 700 !important; color: #ffffff !important;
+            border: 0 !important; border-radius: 10px !important;
+            min-height: 2.65rem; padding: .55rem 1.05rem;
+            font-weight: 700 !important; color: #fff !important;
             background: linear-gradient(110deg, #2446b8, #176da9) !important;
-            box-shadow: 0 5px 13px rgba(36,70,184,.20);
+            box-shadow: 0 4px 11px rgba(36,70,184,.16);
             transition: transform .15s ease, box-shadow .15s ease;
         }
         .stButton > button *, .stFormSubmitButton > button *,
         [data-testid="stBaseButton-primary"] *, [data-testid="stBaseButton-secondary"] * {
-            color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+            color: #fff !important; -webkit-text-fill-color: #fff !important;
             opacity: 1 !important; visibility: visible !important;
         }
         .stButton > button:hover, .stFormSubmitButton > button:hover,
         [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-secondary"]:hover {
-            color: #ffffff !important; transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(36,70,184,.26);
+            color: #fff !important; transform: translateY(-1px);
+            box-shadow: 0 7px 16px rgba(36,70,184,.22);
         }
-        .stTextInput input, .stTextArea textarea, .stNumberInput input, [data-baseweb="select"] > div {
-            border-radius: 10px !important; border-color: #dce3ef !important; background: #fbfcff !important;
+        .stTextInput input, .stTextArea textarea, .stNumberInput input,
+        [data-baseweb="select"] > div, [data-testid="stDateInput"] input {
+            border-radius: 9px !important; border-color: #dce4ef !important;
+            background: #fbfcfe !important;
         }
         [data-testid="stTabs"] [data-baseweb="tab-list"] {
-            gap: .45rem; background: #edf1f8; padding: .38rem; border-radius: 13px;
+            gap: .35rem; background: #edf1f7; padding: .35rem;
+            border: 1px solid #e6ebf3; border-radius: 12px;
         }
         [data-testid="stTabs"] button[role="tab"] {
-            border-radius: 9px; padding: .55rem 1rem; font-weight: 650;
+            border-radius: 8px; padding: .52rem .85rem;
+            font-weight: 650; color: #5f6d83;
         }
         [data-testid="stTabs"] button[aria-selected="true"] {
-            background: white; box-shadow: 0 2px 8px rgba(28,44,82,.08);
+            background: #fff; color: #203b79;
+            box-shadow: 0 2px 7px rgba(28,44,82,.07);
         }
         [data-testid="stDataFrame"], [data-testid="stTable"] {
-            border: 1px solid var(--sc-line); border-radius: 14px; overflow: hidden;
+            border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
         }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #17264d 0%, #1d376e 100%);
+            background: linear-gradient(180deg, #14254c 0%, #1c376c 100%);
         }
-        [data-testid="stSidebar"] * { color: #eef4ff; }
-        [data-testid="stSidebar"] [data-testid="stMetric"] { background: rgba(255,255,255,.09); }
-        hr { border-color: var(--sc-line); }
+        [data-testid="stSidebar"] * { color: #edf3ff; }
+        [data-testid="stSidebar"] [data-testid="stMetric"] { background: rgba(255,255,255,.08); }
+        [data-testid="stAlert"] { border-radius: 11px; }
+        hr { border-color: var(--line); }
         @media (max-width: 700px) {
             .block-container { padding: 1rem 1rem 2rem; }
-            .sc-hero { padding: 1.5rem; border-radius: 18px; }
+            .sc-hero { padding: 1.45rem; border-radius: 17px; }
         }
         </style>
         """,
@@ -118,7 +129,7 @@ def page_header():
         <section class="sc-hero">
           <div class="sc-eyebrow">Connected campus · Smarter decisions</div>
           <div class="sc-hero-title">Smart Campus<br>Analytics &amp; Management</div>
-          <p class="sc-hero-copy">One connected platform for students, faculty and administrators.</p>
+          <p class="sc-hero-copy">A clear, connected view of campus life for students, faculty and administrators.</p>
         </section>
         """,
         unsafe_allow_html=True,
